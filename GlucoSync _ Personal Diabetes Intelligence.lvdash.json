@@ -1,0 +1,848 @@
+{
+  "datasets": [
+    {
+      "name": "ce6e08cd",
+      "displayName": "daily_health",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.glucosync_gold.daily_health",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "40fd2d67",
+      "displayName": "health_correlations",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.glucosync_gold.health_correlations",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "metric_pair",
+            "expr": "concat(source.metric_a, ' vs ', source.metric_b)",
+            "comment": "Label combining the two correlated metrics for chart display"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "5b15bc81",
+      "displayName": "personal_insights",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.glucosync_gold.personal_insights",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "5ec4e723",
+      "displayName": "clock_validation",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.glucosync_silver.clock_validation",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "a276e68a",
+      "displayName": "Health Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "date_range_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f9eb88071446b7cc3a8bcd2f0925/datasets/01f1f9ebdeba1001b891292078250b7c_date",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "date",
+                      "expression": "`date`"
+                    },
+                    {
+                      "name": "date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Date Range (Daily Health)"
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "date",
+                    "queryName": "dashboards/01f1f9eb88071446b7cc3a8bcd2f0925/datasets/01f1f9ebdeba1001b891292078250b7c_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "disclaimer_text",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "**Exploratory analytics, not medical advice.** All correlations and insights on this dashboard are exploratory associations, **not causal findings** and **not medical recommendations**. Glucose KPIs and trends include only days with sensor coverage between 80% and 105%. Consult a healthcare professional before making any treatment decisions."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 9,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_glucose_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "avg(avg_glucose)",
+                      "expression": "AVG(`avg_glucose`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "(`coverage_pct` >= 80 AND `coverage_pct` <= 105)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Average Glucose (mg/dL)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(avg_glucose)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_tir_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "avg(time_in_range_pct)",
+                      "expression": "AVG(`time_in_range_pct`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "(`coverage_pct` >= 80 AND `coverage_pct` <= 105)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Time in Range (%)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(time_in_range_pct)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_sleep_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "avg(sleep_hours)",
+                      "expression": "AVG(`sleep_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Sleep (hours)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(sleep_hours)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_hrv_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "avg(hrv)",
+                      "expression": "AVG(`hrv`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average HRV (ms)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(hrv)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "daily_glucose_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "daily(date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `date`)"
+                    },
+                    {
+                      "name": "avg(avg_glucose)",
+                      "expression": "AVG(`avg_glucose`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "(`coverage_pct` >= 80 AND `coverage_pct` <= 105)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Daily Average Glucose (mg/dL)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(date)",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_glucose)",
+                  "displayName": "avg_glucose",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "daily_tir_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "daily(date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `date`)"
+                    },
+                    {
+                      "name": "avg(time_in_range_pct)",
+                      "expression": "AVG(`time_in_range_pct`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "(`coverage_pct` >= 80 AND `coverage_pct` <= 105)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Daily Time in Range (%)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(date)",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(time_in_range_pct)",
+                  "displayName": "time_in_range_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 7,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "clock_validation_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5ec4e723",
+                  "fields": [
+                    {
+                      "name": "offset_hours",
+                      "expression": "`offset_hours`"
+                    },
+                    {
+                      "name": "daily(export_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `export_date`)"
+                    },
+                    {
+                      "name": "avg(match_rate_pct)",
+                      "expression": "AVG(`match_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "CGM Export Match Rate by Clock Offset"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(export_date)",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(match_rate_pct)",
+                  "displayName": "match_rate_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "offset_hours",
+                  "displayName": "offset_hours",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 15,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "insights_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5b15bc81",
+                  "fields": [
+                    {
+                      "name": "primary_metric",
+                      "expression": "`primary_metric`"
+                    },
+                    {
+                      "name": "secondary_metric",
+                      "expression": "`secondary_metric`"
+                    },
+                    {
+                      "name": "correlation",
+                      "expression": "`correlation`"
+                    },
+                    {
+                      "name": "sample_days",
+                      "expression": "`sample_days`"
+                    },
+                    {
+                      "name": "strength",
+                      "expression": "`strength`"
+                    },
+                    {
+                      "name": "observation",
+                      "expression": "`observation`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Personal Health Observations (Exploratory Associations)"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "primary_metric"
+                  },
+                  {
+                    "fieldName": "secondary_metric"
+                  },
+                  {
+                    "fieldName": "correlation"
+                  },
+                  {
+                    "fieldName": "sample_days"
+                  },
+                  {
+                    "fieldName": "strength"
+                  },
+                  {
+                    "fieldName": "observation"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "sleep_recovery_line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "daily(date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `date`)"
+                    },
+                    {
+                      "name": "avg(sleep_hours)",
+                      "expression": "AVG(`sleep_hours`)"
+                    },
+                    {
+                      "name": "avg(recovery)",
+                      "expression": "AVG(`recovery`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Daily Sleep & Recovery Trend",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(date)",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg(sleep_hours)",
+                      "displayName": "Sleep (hours)"
+                    },
+                    {
+                      "fieldName": "avg(recovery)",
+                      "displayName": "Recovery"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 7,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "sleep_cv_scatter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6e08cd",
+                  "fields": [
+                    {
+                      "name": "sleep_hours",
+                      "expression": "`sleep_hours`"
+                    },
+                    {
+                      "name": "glucose_cv_pct",
+                      "expression": "`glucose_cv_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Sleep Duration vs Glucose Variability",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "sleep_hours",
+                  "displayName": "Sleep (hours)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "glucose_cv_pct",
+                  "displayName": "Glucose CV (%)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "correlations_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "40fd2d67",
+                  "fields": [
+                    {
+                      "name": "sample_days",
+                      "expression": "`sample_days`"
+                    },
+                    {
+                      "name": "avg(correlation)",
+                      "expression": "AVG(`correlation`)"
+                    },
+                    {
+                      "name": "metric_pair",
+                      "expression": "`metric_pair`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Exploratory Health Metric Correlations",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(correlation)",
+                  "displayName": "Correlation (r)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "metric_pair",
+                  "displayName": "Metric pair",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "sample_days",
+                    "displayName": "Sample days"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 15,
+            "width": 4,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
