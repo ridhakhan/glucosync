@@ -3,6 +3,7 @@
 **A personal diabetes intelligence platform built on Databricks.**
 
 GlucoSync unifies fragmented health data from continuous glucose monitors, insulin pumps, and wearable devices to uncover personalized cross-device health insights.
+<img width="1304" height="690" alt="image" src="https://github.com/user-attachments/assets/08add3da-0e0e-4983-a637-fafbbef564dd" />
 
 ## Motivation
 
